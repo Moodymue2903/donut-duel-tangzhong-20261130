@@ -11,8 +11,14 @@ def main():
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
+    # Self-check against the competition gate before writing: the entry must
+    # be UTF-8 text of 1 to 1000 characters, not only white space. Refuse to
+    # write an entry the gate would reject rather than submit it blind.
+    text = RECIPE.encode("utf-8").decode("utf-8")
+    if not 1 <= len(text) <= 1000 or not text.strip():
+        raise SystemExit("entry fails the gate: not 1-1000 non-blank characters")
     with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(RECIPE)
+        f.write(text)
 
 if __name__ == "__main__":
     main()
